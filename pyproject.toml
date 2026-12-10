@@ -1,0 +1,26 @@
+[project]
+name = "nfc-tag-app"
+version = "0.1.0"
+description = "Lost-item contact relay for NFC tags: finders scan a tag and the owner is contacted without their details being exposed."
+readme = "Readme.md"
+authors = [
+    { name = "Raphael Ako-Mensah" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "firebase-admin>=7.8.0",
+    "flask>=3.1.3",
+    "python-dotenv>=1.2.4",
+]
+
+[tool.uv]
+# Application, not a library: uv installs dependencies only and never builds this project as a package.
+package = false
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "pip-audit>=2.10.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
