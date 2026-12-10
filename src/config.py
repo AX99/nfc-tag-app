@@ -1,4 +1,5 @@
 import os
+
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
@@ -6,12 +7,8 @@ load_dotenv()
 
 # Firebase Configuration
 FIREBASE_DB_ID = os.environ.get("FIREBASE_DB_ID", "nfc-tag-store")
-FIREBASE_SERVICE_ACCOUNT_PATH = os.environ.get(
-    "FIREBASE_SERVICE_ACCOUNT_PATH", "creds/sagc.json"
-)
-GOOGLE_APPLICATION_CREDENTIALS = os.environ.get(
-    "GOOGLE_APPLICATION_CREDENTIALS", "creds/sagc.json"
-)
+FIREBASE_SERVICE_ACCOUNT_PATH = os.environ.get("FIREBASE_SERVICE_ACCOUNT_PATH", "creds/sagc.json")
+GOOGLE_APPLICATION_CREDENTIALS = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "creds/sagc.json")
 
 # Application Settings
 DEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "t", "1")

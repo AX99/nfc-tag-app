@@ -1,5 +1,5 @@
-import os
-from firebase_admin import credentials, initialize_app, firestore
+from firebase_admin import credentials, firestore, initialize_app
+
 from src.config import FIREBASE_DB_ID, FIREBASE_SERVICE_ACCOUNT_PATH
 
 

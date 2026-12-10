@@ -1,10 +1,11 @@
 from flask import Flask
-from src.firebase_init.firebase_init import initialize_firebase
-from src.routes.tag_routes import tag_routes
-from src.routes.finder_routes import finder_routes  # Import finder_routes
-from src.routes.base_routes import base_routes  # Import base_routes
-from src.firebase_manager import FirebaseManager
+
 from src.config import FIREBASE_DB_ID
+from src.firebase_init.firebase_init import initialize_firebase
+from src.firebase_manager import FirebaseManager
+from src.routes.base_routes import base_routes  # Import base_routes
+from src.routes.finder_routes import finder_routes  # Import finder_routes
+from src.routes.tag_routes import tag_routes
 
 
 def create_app(config_object=None):  # Allow for optional config object

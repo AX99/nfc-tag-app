@@ -1,15 +1,15 @@
 # src/routes/tag_routes.py
 from flask import (
     Blueprint,
-    request,
-    jsonify,
     current_app,
-    render_template,
-    redirect,
-    url_for,
     flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
 )
-from src.firebase_manager import register_tag, fetch_tag
+
+from src.firebase_manager import fetch_tag, register_tag
 
 tag_routes = Blueprint("tag_routes", __name__)
 
@@ -85,6 +85,4 @@ def register_tag_route(uuid):
     else:
         # Check if the tag is authorized before showing registration form
         is_authorized = manager.is_authorized_tag(uuid)
-        return render_template(
-            "register_form.html", uuid=uuid, is_authorized=is_authorized
-        )
+        return render_template("register_form.html", uuid=uuid, is_authorized=is_authorized)
