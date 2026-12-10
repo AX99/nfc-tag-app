@@ -179,4 +179,9 @@ creds/*
 .DS_Store
 
 # Local scanner output from security reviews (not committed)
-nfc-audit-raw/
+*/nfc-audit-raw/
+
+CLAUDE*.md
+docs/
+*/settings.json
+.claude/

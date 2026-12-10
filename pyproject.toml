@@ -16,11 +16,14 @@ dependencies = [
 [tool.uv]
 # Application, not a library: uv installs dependencies only and never builds this project as a package.
 package = false
+# Ignore package versions uploaded in the last 7 days (supply-chain cooldown).
+# For an urgent security fix, override one package with exclude-newer-package.
+exclude-newer = "7 days"
 
 [dependency-groups]
 dev = [
     "bandit>=1.9.4",
     "pip-audit>=2.10.1",
     "pytest>=9.2.0",
-    "ruff>=0.17.7",
+    "ruff>=0.17",
 ]
