@@ -54,8 +54,7 @@ The application is built with:
 
 ### Prerequisites
 
-- Python 3.12+
-- Pipenv for dependency management
+- [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you if needed)
 - Firebase account with Firestore database
 - Firebase service account credentials
 
@@ -67,20 +66,15 @@ The application is built with:
    cd nfc-tag-app
    ```
 
-2. Install pipenv if you haven't already:
+2. Install dependencies (creates `.venv` from `uv.lock`):
    ```
-   pip install pipenv
-   ```
-
-3. Install dependencies:
-   ```
-   pipenv install
+   uv sync
    ```
 
-4. Create a `.env` file in the project root with the following variables:
+3. Create a `.env` file in the project root with the following variables:
    ```
    FLASK_APP=app.py
-   FLASK_ENV=development
+   FLASK_DEBUG=1
    FIREBASE_SERVICE_ACCOUNT_PATH=path/to/your/serviceAccountKey.json
    FIREBASE_DB_ID=your-firebase-db-id
    SECRET_KEY=your-secret-key
@@ -90,15 +84,27 @@ The application is built with:
 
 1. Start the Flask development server:
    ```
-   pipenv run flask run
+   uv run flask run
    ```
-   
+
    Or use the provided makefile:
    ```
    make run
    ```
 
 2. Access the application at `http://localhost:5000`
+
+### Development Commands
+
+| Command | What it does |
+|---|---|
+| `make install` | `uv sync` |
+| `make test` | Run the test suite with pytest |
+| `make lint` | `ruff check` and `ruff format --check` |
+| `make format` | Format the code with ruff |
+| `make audit` | `pip-audit` (dependency vulnerabilities) and `bandit` (code) |
+
+Add a runtime dependency with `uv add <package>` and a development tool with `uv add --dev <package>`. Commit `pyproject.toml` and `uv.lock` together. Don't use `pip install` or `pipenv`.
 
 ## Admin Tools
 
@@ -115,7 +121,7 @@ Located in `admin_tools/tag_manager.py`, this tool allows administrators to:
 To use the admin tools:
 
 ```
-pipenv run python admin_tools/tag_manager.py
+uv run python admin_tools/tag_manager.py
 ```
 
 ## Deployment

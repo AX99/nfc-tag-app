@@ -175,3 +175,13 @@ cython_debug/
 
 # Custom
 creds/*
+# macOS
+.DS_Store
+
+# Local scanner output from security reviews (not committed)
+*/nfc-audit-raw/
+
+CLAUDE*.md
+docs/
+*/settings.json
+.claude/
