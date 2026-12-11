@@ -8,7 +8,7 @@ from src.routes.finder_routes import finder_routes  # Import finder_routes
 from src.routes.tag_routes import tag_routes
 
 
-def create_app(config_object=None):  # Allow for optional config object
+def create_app(config_object=None, db=None):  # Optional config object and Firestore client
     app = Flask(__name__)
 
     # Load config from object, environment variables, or default values
@@ -18,7 +18,8 @@ def create_app(config_object=None):  # Allow for optional config object
     if "FIREBASE_DB_ID" not in app.config:  # Default Value if not set
         app.config["FIREBASE_DB_ID"] = FIREBASE_DB_ID
 
-    db = initialize_firebase(app.config["FIREBASE_DB_ID"])
+    if db is None:
+        db = initialize_firebase(app.config["FIREBASE_DB_ID"])
     app.db = db
 
     manager = FirebaseManager(db)
