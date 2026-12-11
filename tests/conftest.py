@@ -33,6 +33,12 @@ class TestConfig:
     SECRET_KEY = "test-secret"
 
 
+@pytest.fixture(autouse=True)
+def _no_app_settings_file(monkeypatch):
+    """create_app also loads the file named by APP_SETTINGS; keep a local one out of tests."""
+    monkeypatch.delenv("APP_SETTINGS", raising=False)
+
+
 @pytest.fixture
 def fake_db():
     db = FakeFirestore()
