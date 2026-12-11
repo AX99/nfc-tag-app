@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+
+# Least privilege for every job; jobs ask for more only where needed.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Only cancel superseded PR runs. Every push to main/staging must finish, so each push's
+  # commits are always secret-scanned.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Lint, test, audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          # Restore everywhere, but only save from trusted branches, never from PR runs.
+          save-cache: ${{ github.event_name != 'pull_request' }}
+
+      - name: Install dependencies from uv.lock
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check --output-format=github .
+
+      - name: Ruff format
+        run: uv run ruff format --check .
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Dependency audit (pip-audit)
+        run: uv run pip-audit
+
+      - name: Code audit (bandit)
+        run: uv run bandit -r app.py factory.py src admin_tools
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # read the full git history to scan
+      pull-requests: read # gitleaks-action lists a PR's commits to scan only those
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
+
+  semgrep:
+    name: SAST (semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
+    env:
+      # Only whether the secret exists, not its value, so step conditions can branch on it.
+      # The secret itself is passed to the single step that needs it.
+      HAS_SEMGREP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # With the token: org policies plus Supply Chain (reads uv.lock); results go to the Semgrep org.
+      - name: semgrep ci
+        if: env.HAS_SEMGREP_TOKEN == 'true'
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+        run: semgrep ci
+
+      # Without the token (fork and Dependabot PRs get no secrets): say so, then scan with
+      # the public rule packs and fail on any finding.
+      - name: Warn that Supply Chain and org policies are skipped
+        if: env.HAS_SEMGREP_TOKEN != 'true'
+        run: >-
+          echo "::warning title=Reduced semgrep coverage::SEMGREP_APP_TOKEN is not available
+          to this run, so Supply Chain and org policies are skipped; using public rule packs only."
+
+      - name: semgrep scan (no token)
+        if: env.HAS_SEMGREP_TOKEN != 'true'
+        run: >-
+          semgrep scan --error
+          --config p/python --config p/flask --config p/secrets --config p/owasp-top-ten
