@@ -1,13 +1,14 @@
 # src/routes/base_routes.py
 from flask import (
     Blueprint,
-    render_template,
     current_app,
-    request,
     flash,
     redirect,
+    render_template,
+    request,
     url_for,
 )
+
 from src.firebase_manager import fetch_tag
 
 base_routes = Blueprint("base_routes", __name__)
@@ -29,10 +30,10 @@ def tag_landing(uuid):
     If not, they'll check if it's an authorized tag before showing the registration form.
     """
     manager = current_app.manager
-    
+
     # First check if this tag is registered
     tag = fetch_tag(uuid, manager)
-    
+
     if tag:
         # Tag exists - show finder form to contact owner
         return render_template("finder_submit.html", tag_uuid=uuid)
@@ -40,10 +41,7 @@ def tag_landing(uuid):
         # Tag doesn't exist - check if it's authorized before showing registration form
         is_authorized = manager.is_authorized_tag(uuid)
         return render_template(
-            "register_form.html", 
-            uuid=uuid,
-            unregistered_tag=True,
-            is_authorized=is_authorized
+            "register_form.html", uuid=uuid, unregistered_tag=True, is_authorized=is_authorized
         )
 
 

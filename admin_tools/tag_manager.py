@@ -11,9 +11,10 @@ It connects directly to your Firebase database to:
 Run this locally whenever you need to prepare new tags for distribution.
 """
 
+import datetime
 import os
 import sys
-import datetime
+
 import firebase_admin
 from firebase_admin import credentials, firestore
 
@@ -39,9 +40,7 @@ def initialize_firebase():
             return firestore.client(database_id=FIREBASE_DB_ID)
         except (ValueError, FileNotFoundError) as e:
             print(f"Error initializing Firebase: {e}")
-            print(
-                f"Make sure your service account file exists at: {FIREBASE_SERVICE_ACCOUNT_PATH}"
-            )
+            print(f"Make sure your service account file exists at: {FIREBASE_SERVICE_ACCOUNT_PATH}")
             sys.exit(1)
 
 
@@ -110,16 +109,14 @@ def batch_register(manager):
     """Register multiple tags at once from a file."""
     print("\n=== Batch Register Authorized Tags ===")
 
-    file_path = input(
-        "Enter the path to the file containing UUIDs (one per line): "
-    ).strip()
+    file_path = input("Enter the path to the file containing UUIDs (one per line): ").strip()
 
     if not os.path.exists(file_path):
         print(f"File {file_path} does not exist.")
         return
 
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             uuids = [line.strip() for line in f if line.strip()]
 
         if not uuids:
@@ -150,7 +147,7 @@ def batch_register(manager):
         print(f"- {success_count} tags successfully registered")
         print(f"- {already_exists_count} tags already existed")
 
-    except (IOError, ValueError, firebase_admin.exceptions.FirebaseError) as e:
+    except (OSError, ValueError, firebase_admin.exceptions.FirebaseError) as e:
         print(f"❌ Error during batch registration: {e}")
 
 
